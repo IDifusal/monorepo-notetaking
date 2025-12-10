@@ -1,16 +1,32 @@
 'use client'
 import { useState } from 'react';
 import Image from 'next/image';
+import { useRouter } from 'next/navigation';
 import { GoogleButton } from '../common/GoogleButton';
 import { Form } from './Form';
 
 export const Login = () => {
 
     const [isLogin, setIsLogin] = useState(false);
+    const router = useRouter();
+    const ApiUrl = process.env.NEXT_PUBLIC_API_URL;
 
-    const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    const handleSubmit = async (e: React.FormEvent<HTMLFormElement>, email: string, password: string) => {
         e.preventDefault();
-        setIsLogin(true);
+        const response = await fetch(`${isLogin ? `${ApiUrl}/auth/login/` : `${ApiUrl}/auth/register/`}`, {
+            method: 'POST',
+            credentials: 'include',
+            body: JSON.stringify({ email, password }),
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+        if (response.ok) {
+            router.push('/dashboard');
+        } else {
+            const errorData = await response.json().catch(() => ({}));
+            console.error('Error:', errorData.error || response.statusText);
+        }
     }
 
     return (

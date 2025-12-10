@@ -4,8 +4,8 @@ from .models import Category, Note
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ['name', 'className', 'user']
-    list_filter = ['className', 'user']
+    list_display = ['name', 'className']
+    list_filter = ['className']
     search_fields = ['name']
 
 

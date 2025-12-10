@@ -10,7 +10,10 @@ class CategorySerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'className', 'count']
 
     def get_count(self, obj):
-        return obj.notes.count()
+        request = self.context.get('request')
+        if request and request.user.is_authenticated:
+            return obj.notes.filter(user=request.user).count()
+        return 0
 
 
 class NoteSerializer(serializers.ModelSerializer):

@@ -5,7 +5,6 @@ from django.contrib.auth.models import User
 class Category(models.Model):
     name = models.CharField(max_length=100, unique=True)
     className = models.CharField(max_length=50)
-    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='categories', null=True, blank=True)
 
     class Meta:
         verbose_name_plural = 'Categories'
