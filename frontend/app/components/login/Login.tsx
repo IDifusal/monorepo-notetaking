@@ -1,8 +1,9 @@
 'use client'
 import { useState } from 'react';
 import Image from 'next/image';
-import { GoogleButton } from '@/components/GoogleButton';
-import { Form } from '../components/Form';
+import { GoogleButton } from '../common/GoogleButton';
+import { Form } from './Form';
+
 export const Login = () => {
 
     const [isLogin, setIsLogin] = useState(false);
@@ -24,7 +25,7 @@ export const Login = () => {
             <h1 className='text-5xl font-bold'> {!isLogin ? 'Yay, New Friend!' : 'Yay, You\'re Back!'} </h1>
             <Form isLogin={isLogin} handleSubmit={handleSubmit} />
             <GoogleButton />
-            <button onClick={() => setIsLogin(!isLogin)} className='pointer-cursor mt-3 text-accent decoration-1 underline'> {!isLogin ? 'Oops! I\'ve never been here before' : 'We\'re already friends!'} </button>
+            <button onClick={() => setIsLogin(!isLogin)} className='pointer-cursor mt-3 text-accent decoration-1 underline'> {isLogin ? 'Oops! I\'ve never been here before' : 'We\'re already friends!'} </button>
         </div>
     )
 }
