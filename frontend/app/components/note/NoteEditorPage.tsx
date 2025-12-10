@@ -45,23 +45,23 @@ function NoteEditorPage({ noteId: initialNoteId }: NoteEditorPageProps) {
     return `${month} ${day}, ${year} at ${hours}:${minutesStr}${ampm}`
   }
 
-  const [currentTimestamp, setCurrentTimestamp] = useState<string>(formatTimestamp(new Date()))
-
-  useEffect(() => {
-    const updateTimestamp = () => {
-      setCurrentTimestamp(formatTimestamp(new Date()))
-    }
-
-    updateTimestamp()
-    const interval = setInterval(updateTimestamp, 60000)
-
-    return () => clearInterval(interval)
-  }, [])
+  const [lastEditedTime, setLastEditedTime] = useState<string | null>(null)
 
   const note = useMemo(() => {
     if (!currentNoteId) return null
     return notes.find(n => n.id === currentNoteId)
   }, [currentNoteId, notes])
+
+  useEffect(() => {
+    if (note?.updated_at) {
+      const updatedDate = new Date(note.updated_at)
+      if (!isNaN(updatedDate.getTime())) {
+        setLastEditedTime(formatTimestamp(updatedDate))
+      }
+    } else {
+      setLastEditedTime(formatTimestamp(new Date()))
+    }
+  }, [note?.updated_at])
 
   useEffect(() => {
     if (note) {
@@ -131,21 +131,30 @@ function NoteEditorPage({ noteId: initialNoteId }: NoteEditorPageProps) {
         }
 
         try {
+          let savedNote
           if (currentNoteId) {
-            await updateNote(currentNoteId, {
+            savedNote = await updateNote(currentNoteId, {
               category: categoryId,
               content,
             })
           } else {
-            const newNote = await createNote({
+            savedNote = await createNote({
               category: categoryId,
               content,
             })
-            if (newNote) {
-              setCurrentNoteId(newNote.id)
-              window.history.replaceState(null, '', `/note/${newNote.id}`)
+            if (savedNote) {
+              setCurrentNoteId(savedNote.id)
+              window.history.replaceState(null, '', `/note/${savedNote.id}`)
             }
           }
+          
+          if (savedNote?.updated_at) {
+            const updatedDate = new Date(savedNote.updated_at)
+            if (!isNaN(updatedDate.getTime())) {
+              setLastEditedTime(formatTimestamp(updatedDate))
+            }
+          }
+          
           setSaveStatus('saved')
           setTimeout(() => setSaveStatus('idle'), 2000)
         } catch (error) {
@@ -247,7 +256,7 @@ function NoteEditorPage({ noteId: initialNoteId }: NoteEditorPageProps) {
       </div>
       <div className={`flex-1 ${editorClassName} rounded-lg overflow-hidden`}>
         <div className="flex p-4 justify-end">
-          <span className="text-sm text-black">Last Edited: {currentTimestamp}</span>
+          <span className="text-sm text-black">Last Edited: {lastEditedTime || 'Loading...'}</span>
         </div>
 
         <EditorContent editor={editor} />

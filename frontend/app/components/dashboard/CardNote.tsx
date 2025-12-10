@@ -27,8 +27,8 @@ export default function CardNote({ note }: { note: Note }) {
       className={`border-3 ${bgColorMapWithOpacity[note.className] || 'bg-gray-100/50'} ${borderColorMap[note.className] || 'border-gray-300'} p-4 rounded-md cursor-pointer hover:opacity-80 transition-opacity`}
     >
         <div className="flex gap-2">
-            <span className="text-sm text-gray-500">{dateConverted(note.created_at)}</span>
-            <span className="text-sm text-gray-500">{note.category}</span>
+            <span className="text-sm text-black font-semibold">{dateConverted(note.created_at)}</span>
+            <span className="text-sm text-gray-900">{note.category}</span>
         </div>
       {sanitizedContent && (
         <div 

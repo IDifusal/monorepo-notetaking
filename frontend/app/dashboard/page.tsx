@@ -31,11 +31,11 @@ export default function DashboardPage() {
   return (
     <>
       <DataLoader />
-      <div className="flex justify-end pt-6 p-4 gap-4">
-        <Button type='secondary' onClick={() => router.push('/note')}>
-          <div className='flex items-center gap-1 px-2 py-1 cursor-pointer'>
+      <div className="flex justify-end pt-6 p-4 gap-4 ">
+        <Button type='secondary' onClick={() => router.push('/note')} >
+          <div className='flex items-center gap-1 px-2 py-1 cursor-pointer '>
             <Image src='/plus-icon.svg' alt='add-icon' width={20} height={20} />
-            <span>Add Note</span>
+            <span >Add Note</span>
           </div>
         </Button>
         <Button type='secondary' onClick={logout}>
