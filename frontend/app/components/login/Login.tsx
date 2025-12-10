@@ -8,11 +8,13 @@ import { Form } from './Form';
 export const Login = () => {
 
     const [isLogin, setIsLogin] = useState(false);
+    const [errors, setErrors] = useState<Record<string, string[]>>({});
     const router = useRouter();
     const ApiUrl = process.env.NEXT_PUBLIC_API_URL;
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>, email: string, password: string) => {
         e.preventDefault();
+        setErrors({});
         const response = await fetch(`${isLogin ? `${ApiUrl}/auth/login/` : `${ApiUrl}/auth/register/`}`, {
             method: 'POST',
             credentials: 'include',
@@ -25,7 +27,9 @@ export const Login = () => {
             router.push('/dashboard');
         } else {
             const errorData = await response.json().catch(() => ({}));
-            console.error('Error:', errorData.error || response.statusText);
+            if (errorData && typeof errorData === 'object') {
+                setErrors(errorData);
+            }
         }
     }
 
@@ -39,7 +43,7 @@ export const Login = () => {
                 className='w-40 h-40'
             />
             <h1 className='text-5xl font-bold'> {!isLogin ? 'Yay, New Friend!' : 'Yay, You\'re Back!'} </h1>
-            <Form isLogin={isLogin} handleSubmit={handleSubmit} />
+            <Form isLogin={isLogin} handleSubmit={handleSubmit} errors={errors} />
             <GoogleButton />
             <button onClick={() => setIsLogin(!isLogin)} className='pointer-cursor mt-3 text-accent decoration-1 underline'> {isLogin ? 'Oops! I\'ve never been here before' : 'We\'re already friends!'} </button>
         </div>

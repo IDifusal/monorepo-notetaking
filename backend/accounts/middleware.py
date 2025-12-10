@@ -10,3 +10,4 @@ class JWTCookieAuthenticationMiddleware(MiddlewareMixin):
             if access_token:
                 request.META['HTTP_AUTHORIZATION'] = f'Bearer {access_token}'
         return None
+

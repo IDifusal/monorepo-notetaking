@@ -93,3 +93,4 @@ describe('DashboardPage', () => {
     expect(screen.getByText('Loading...')).toBeInTheDocument()
   })
 })
+
