@@ -4,9 +4,12 @@ from rest_framework.response import Response
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.views import TokenRefreshView
 from django.contrib.auth import authenticate
 from django.contrib.auth.models import User
 import logging
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
 from .serializers import UserRegistrationSerializer, UserSerializer
 
 logger = logging.getLogger(__name__)
@@ -23,6 +26,15 @@ def get_tokens_for_user(user):
 class AuthThrottle(AnonRateThrottle):
     scope = 'auth'
 
+@swagger_auto_schema(
+    method='post',
+    request_body=UserRegistrationSerializer,
+    responses={
+        201: openapi.Response('User registered successfully', UserSerializer),
+        400: 'Validation error'
+    },
+    tags=['Authentication']
+)
 @api_view(['POST'])
 @permission_classes([AllowAny])
 @throttle_classes([AuthThrottle])
@@ -78,6 +90,23 @@ def register_view(request):
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
+@swagger_auto_schema(
+    method='post',
+    request_body=openapi.Schema(
+        type=openapi.TYPE_OBJECT,
+        required=['email', 'password'],
+        properties={
+            'email': openapi.Schema(type=openapi.TYPE_STRING, format=openapi.FORMAT_EMAIL),
+            'password': openapi.Schema(type=openapi.TYPE_STRING, format=openapi.FORMAT_PASSWORD)
+        }
+    ),
+    responses={
+        200: openapi.Response('Login successful', UserSerializer),
+        400: 'Missing credentials',
+        401: 'Invalid credentials'
+    },
+    tags=['Authentication']
+)
 @api_view(['POST'])
 @permission_classes([AllowAny])
 @throttle_classes([AuthThrottle])
@@ -145,6 +174,13 @@ def login_view(request):
     return response
 
 
+@swagger_auto_schema(
+    method='post',
+    responses={
+        200: 'Logout successful'
+    },
+    tags=['Authentication']
+)
 @api_view(['POST'])
 @permission_classes([IsAuthenticated])
 def logout_view(request):
@@ -166,8 +202,21 @@ def logout_view(request):
     return response
 
 
+@swagger_auto_schema(
+    method='get',
+    responses={
+        200: openapi.Response('Current user information', UserSerializer)
+    },
+    tags=['Authentication']
+)
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def me_view(request):
     serializer = UserSerializer(request.user)
     return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class TokenRefreshViewHidden(TokenRefreshView):
+    @swagger_auto_schema(auto_schema=None)
+    def post(self, request, *args, **kwargs):
+        return super().post(request, *args, **kwargs)

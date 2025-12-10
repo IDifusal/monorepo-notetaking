@@ -5,6 +5,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import PermissionDenied
 from django.db.models import Count
 import logging
+from drf_yasg.utils import swagger_auto_schema
+from drf_yasg import openapi
 from .models import Category, Note
 from .serializers import CategorySerializer, NoteSerializer
 
@@ -23,6 +25,30 @@ class CategoryViewSet(viewsets.ModelViewSet):
         context['request'] = self.request
         return context
 
+    @swagger_auto_schema(auto_schema=None)
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    @swagger_auto_schema(auto_schema=None)
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+    @swagger_auto_schema(auto_schema=None)
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(request, *args, **kwargs)
+
+    @swagger_auto_schema(auto_schema=None)
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
+    @swagger_auto_schema(auto_schema=None)
+    def partial_update(self, request, *args, **kwargs):
+        return super().partial_update(request, *args, **kwargs)
+
+    @swagger_auto_schema(auto_schema=None)
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(request, *args, **kwargs)
+
 
 class NoteViewSet(viewsets.ModelViewSet):
     serializer_class = NoteSerializer
@@ -34,6 +60,45 @@ class NoteViewSet(viewsets.ModelViewSet):
         if category_id:
             queryset = queryset.filter(category_id=category_id)
         return queryset
+
+    @swagger_auto_schema(
+        operation_summary='List user notes',
+        operation_description='Retrieve a paginated list of notes belonging to the authenticated user. Filter by category using query parameter.',
+        manual_parameters=[
+            openapi.Parameter('category', openapi.IN_QUERY, description='Filter by category ID', type=openapi.TYPE_INTEGER)
+        ],
+        tags=['Notes']
+    )
+    def list(self, request, *args, **kwargs):
+        return super().list(request, *args, **kwargs)
+
+    @swagger_auto_schema(
+        operation_summary='Create a new note',
+        operation_description='Create a new note for the authenticated user',
+        tags=['Notes']
+    )
+    def create(self, request, *args, **kwargs):
+        return super().create(request, *args, **kwargs)
+
+    @swagger_auto_schema(
+        operation_summary='Retrieve a note',
+        operation_description='Get details of a specific note',
+        tags=['Notes']
+    )
+    def retrieve(self, request, *args, **kwargs):
+        return super().retrieve(request, *args, **kwargs)
+
+    @swagger_auto_schema(
+        operation_summary='Update a note',
+        operation_description='Update an existing note (full update)',
+        tags=['Notes']
+    )
+    def update(self, request, *args, **kwargs):
+        return super().update(request, *args, **kwargs)
+
+    @swagger_auto_schema(auto_schema=None)
+    def destroy(self, request, *args, **kwargs):
+        return super().destroy(request, *args, **kwargs)
 
     def perform_create(self, serializer):
         note = serializer.save(user=self.request.user)

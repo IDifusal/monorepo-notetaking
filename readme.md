@@ -178,6 +178,24 @@ NEXT_PUBLIC_API_URL=http://localhost:8000/api
 ### Categories
 - `GET /api/categories/` - List all categories (paginated)
 
+## API Documentation
+
+The API is fully documented using Swagger (OpenAPI specification). You can access the interactive documentation at:
+
+- **Swagger UI**: `http://localhost:8000/swagger/` - Interactive API documentation with try-it-out functionality
+- **OpenAPI Schema**: `http://localhost:8000/swagger.json` - JSON schema for API clients
+
+Note: OpenAPI is a standard API documentation format (formerly known as Swagger). It has no relation to OpenAI.
+
+The documentation includes:
+- All available endpoints
+- Request/response schemas
+- Authentication requirements
+- Query parameters
+- Example requests and responses
+
+To authenticate in Swagger UI, use the "Authorize" button and enter your JWT token in the format: `Bearer {your_token}`
+
 ## AI Tools
 
 This project leveraged several AI-powered development tools to enhance productivity and code quality:
