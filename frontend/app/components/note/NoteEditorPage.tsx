@@ -8,16 +8,26 @@ import Placeholder from '@tiptap/extension-placeholder'
 import { useCategoryContext } from '@/app/contexts/CategoryContext'
 import useContentStore from '@/app/stores/contentStore'
 import { bgColorMapWithOpacity, borderColorMap } from '@/app/utils/colorSchema'
-import { useMemo, useEffect, useState } from 'react'
+import { useMemo, useEffect, useState, useRef } from 'react'
 
 interface NoteEditorPageProps {
   noteId?: string
 }
 
-function NoteEditorPage({ noteId }: NoteEditorPageProps) {
+function NoteEditorPage({ noteId: initialNoteId }: NoteEditorPageProps) {
   const router = useRouter()
   const { selectedCategoryId, setSelectedCategoryId } = useCategoryContext()
-  const { categories, notes } = useContentStore()
+  const { categories, notes, createNote, updateNote } = useContentStore()
+  const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'saved'>('idle')
+  const [currentNoteId, setCurrentNoteId] = useState<string | undefined>(initialNoteId)
+  const saveTimeoutRef = useRef<NodeJS.Timeout | null>(null)
+  const hasInitialContentRef = useRef(false)
+
+  useEffect(() => {
+    if (initialNoteId && initialNoteId !== currentNoteId) {
+      setCurrentNoteId(initialNoteId)
+    }
+  }, [initialNoteId, currentNoteId])
   
   const formatTimestamp = (date: Date): string => {
     const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
@@ -49,9 +59,9 @@ function NoteEditorPage({ noteId }: NoteEditorPageProps) {
   }, [])
 
   const note = useMemo(() => {
-    if (!noteId) return null
-    return notes.find(n => n.id === noteId)
-  }, [noteId, notes])
+    if (!currentNoteId) return null
+    return notes.find(n => n.id === currentNoteId)
+  }, [currentNoteId, notes])
 
   useEffect(() => {
     if (note) {
@@ -92,21 +102,148 @@ function NoteEditorPage({ noteId }: NoteEditorPageProps) {
   useEffect(() => {
     if (editor && note?.content) {
       editor.commands.setContent(note.content)
+      hasInitialContentRef.current = true
     }
   }, [editor, note])
+
+  useEffect(() => {
+    if (!editor) return;
+
+    const handleUpdate = () => {
+      if (!hasInitialContentRef.current) {
+        hasInitialContentRef.current = true
+        return
+      }
+
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current)
+      }
+
+      setSaveStatus('saving')
+
+      saveTimeoutRef.current = setTimeout(async () => {
+        const content = editor.getHTML()
+        const categoryId = selectedCategoryId ? parseInt(selectedCategoryId) : null
+
+        if (!content.trim()) {
+          setSaveStatus('idle')
+          return
+        }
+
+        try {
+          if (currentNoteId) {
+            await updateNote(currentNoteId, {
+              category: categoryId,
+              content,
+            })
+          } else {
+            const newNote = await createNote({
+              category: categoryId,
+              content,
+            })
+            if (newNote) {
+              setCurrentNoteId(newNote.id)
+              window.history.replaceState(null, '', `/note/${newNote.id}`)
+            }
+          }
+          setSaveStatus('saved')
+          setTimeout(() => setSaveStatus('idle'), 2000)
+        } catch (error) {
+          console.error('Error saving note:', error)
+          setSaveStatus('idle')
+        }
+      }, 500)
+    }
+
+    editor.on('update', handleUpdate)
+
+    return () => {
+      editor.off('update', handleUpdate)
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current)
+      }
+    }
+  }, [editor, currentNoteId, selectedCategoryId, createNote, updateNote])
+
+  useEffect(() => {
+    if (!editor || !hasInitialContentRef.current) return
+
+    if (saveTimeoutRef.current) {
+      clearTimeout(saveTimeoutRef.current)
+    }
+
+    setSaveStatus('saving')
+
+    saveTimeoutRef.current = setTimeout(async () => {
+      const content = editor.getHTML()
+      const categoryId = selectedCategoryId ? parseInt(selectedCategoryId) : null
+
+      if (!content.trim()) {
+        setSaveStatus('idle')
+        return
+      }
+
+      try {
+        if (currentNoteId) {
+          await updateNote(currentNoteId, {
+            category: categoryId,
+            content,
+          })
+        } else {
+          const newNote = await createNote({
+            category: categoryId,
+            content,
+          })
+          if (newNote) {
+            setCurrentNoteId(newNote.id)
+            window.history.replaceState(null, '', `/note/${newNote.id}`)
+          }
+        }
+        setSaveStatus('saved')
+        setTimeout(() => setSaveStatus('idle'), 2000)
+      } catch (error) {
+        console.error('Error saving note:', error)
+        setSaveStatus('idle')
+      }
+    }, 500)
+
+    return () => {
+      if (saveTimeoutRef.current) {
+        clearTimeout(saveTimeoutRef.current)
+      }
+    }
+  }, [selectedCategoryId, editor, currentNoteId, createNote, updateNote])
+
+  const getSaveStatusText = () => {
+    switch (saveStatus) {
+      case 'saving':
+        return 'Saving...'
+      case 'saved':
+        return 'Saved'
+      default:
+        return null
+    }
+  }
 
   return (
     <div className="p-4 md:p-10 h-full flex flex-col">
       <div className="flex items-center justify-between mb-6">
         <CategorySelector />
-        <Image 
-          onClick={() => router.push('/dashboard')} 
-          src='/icon-close.svg' 
-          alt='close-icon' 
-          width={20} 
-          height={20}
-          className="cursor-pointer"
-        />
+        <div className="flex items-center gap-3">
+          {getSaveStatusText() && (
+            <span className={`text-sm ${saveStatus === 'saved' ? 'text-green-600' : 'text-gray-500'}`}>
+              {getSaveStatusText()}
+            </span>
+          )}
+          <Image 
+            onClick={() => router.push('/dashboard')} 
+            src='/icon-close.svg' 
+            alt='close-icon' 
+            width={20} 
+            height={20}
+            className="cursor-pointer"
+          />
+        </div>
       </div>
       <div className={`flex-1 ${editorClassName} rounded-lg overflow-hidden`}>
         <div className="flex p-4 justify-end">
