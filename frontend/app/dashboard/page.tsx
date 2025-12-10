@@ -8,6 +8,7 @@ import Button from '../components/common/Button'
 import Image from 'next/image'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useMemo } from 'react'
+import { logout } from '../utils/auth-client'
 
 export default function DashboardPage() {
   const { notes, categories, isLoading } = useContentStore()
@@ -30,13 +31,18 @@ export default function DashboardPage() {
   return (
     <>
       <DataLoader />
-      <div className="flex justify-end pt-6 p-4 ">
+      <div className="flex justify-end pt-6 p-4 gap-4">
         <Button type='secondary' onClick={() => router.push('/note')}>
           <div className='flex items-center gap-1 px-2 py-1 cursor-pointer'>
             <Image src='/plus-icon.svg' alt='add-icon' width={20} height={20} />
             <span>Add Note</span>
           </div>
         </Button>
+        <Button type='secondary' onClick={logout}>
+          <div className='flex items-center gap-1 px-2 py-1 cursor-pointer'>
+            <span>Logout</span>
+          </div>
+        </Button>        
       </div>
       <div className="flex flex-col md:flex-row w-full h-full text-accent p-4 md:p-10 gap-5">
         <div className="w-full md:w-3/12">

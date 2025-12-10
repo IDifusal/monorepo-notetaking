@@ -34,7 +34,7 @@ export async function checkAuth(): Promise<User | null> {
     }
     
     return null;
-  } catch (error) {
+  } catch {
     return null;
   }
 }

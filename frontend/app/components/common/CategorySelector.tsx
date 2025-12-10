@@ -40,7 +40,7 @@ function CategorySelector() {
         <div className="flex items-center gap-2 flex-1 min-w-0">
           {selectedCategoryData ? (
             <>
-              <span className={`w-4 h-4 rounded-full flex-shrink-0 ${bgColorMap[selectedCategoryData.className] || 'bg-gray-400'}`}></span>
+              <span className={`w-4 h-4 rounded-full shrink-0 ${bgColorMap[selectedCategoryData.className] || 'bg-gray-400'}`}></span>
               <span className="truncate">{selectedCategoryData.name}</span>
             </>
           ) : (
@@ -68,7 +68,7 @@ function CategorySelector() {
                 selectedCategoryId === category.id ? 'bg-accent/50 text-white' : ''
               }`}
             >
-              <span className={`w-4 h-4 rounded-full flex-shrink-0 ${bgColorMap[category.className] || 'bg-gray-400'}`}></span>
+              <span className={`w-4 h-4 rounded-full shrink-0 ${bgColorMap[category.className] || 'bg-gray-400'}`}></span>
               <span className="flex-1 text-gray-700">{category.name}</span>
             </button>
           ))}

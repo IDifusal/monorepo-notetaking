@@ -11,7 +11,22 @@ const CategoryContext = createContext<CategoryContextType | undefined>(undefined
 
 export function CategoryProvider({ children }: { children: ReactNode }) {
   const { categories } = useContentStore()
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(categories[0]?.id || null)
+  
+  const getDefaultCategoryId = (): string | null => {
+    const randomThoughtsCategory = categories.find(cat => cat.id === '2' || cat.name === 'Random Thoughts')
+    return randomThoughtsCategory?.id || categories[0]?.id || null
+  }
+  
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(getDefaultCategoryId())
+
+  React.useEffect(() => {
+    if (!selectedCategoryId && categories.length > 0) {
+      const defaultId = getDefaultCategoryId()
+      if (defaultId) {
+        setSelectedCategoryId(defaultId)
+      }
+    }
+  }, [categories, selectedCategoryId])
 
   return (
     <CategoryContext.Provider value={{ selectedCategoryId, setSelectedCategoryId }}>
