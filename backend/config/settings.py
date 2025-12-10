@@ -209,7 +209,7 @@ LOGGING = {
             'style': '{',
         },
         'security': {
-            'format': '{levelname} {asctime} {module} {message} {extra}',
+            'format': '{levelname} {asctime} {module} {message}',
             'style': '{',
         },
     },
