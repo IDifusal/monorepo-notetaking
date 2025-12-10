@@ -2,6 +2,7 @@
 import Sidebar from '@/app/components/dashboard/Sidebar'
 import EmptyContent from '@/app/components/dashboard/EmptyContent'
 import CardNote from '@/app/components/dashboard/CardNote'
+import { DataLoader } from '@/app/components/common/DataLoader'
 import useContentStore from '@/app/stores/contentStore'
 import Button from '../components/common/Button'
 import Image from 'next/image'
@@ -9,7 +10,7 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { useMemo } from 'react'
 
 export default function DashboardPage() {
-  const { notes, categories } = useContentStore()
+  const { notes, categories, isLoading } = useContentStore()
   const searchParams = useSearchParams()
   const categoryId = searchParams.get('category')
   const router = useRouter()
@@ -28,6 +29,7 @@ export default function DashboardPage() {
 
   return (
     <>
+      <DataLoader />
       <div className="flex justify-end pt-6 p-4 ">
         <Button type='secondary' onClick={() => router.push('/note')}>
           <div className='flex items-center gap-1 px-2 py-1 cursor-pointer'>
@@ -42,7 +44,11 @@ export default function DashboardPage() {
         </div>
         <div className="w-full md:w-9/12 flex flex-col">
           {
-            filteredNotes.length > 0 ? (
+            isLoading ? (
+              <div className='flex items-center justify-center h-full'>
+                <p className='text-gray-500'>Loading...</p>
+              </div>
+            ) : filteredNotes.length > 0 ? (
               <>
                 <div className='grid md:grid-cols-2 xl:grid-cols-3 gap-4 mt-6'>
                   {filteredNotes.map((note) => (

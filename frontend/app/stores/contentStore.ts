@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { fetchCategories, fetchNotes, createNote, updateNote, CategoryResponse, NoteResponse, CreateNoteRequest, UpdateNoteRequest } from '../utils/api';
 
 interface Category {
     id: string;
@@ -6,10 +7,7 @@ interface Category {
     className: string;
     count: number;
 }
-interface ContentStore {
-    categories: Category[];
-    notes: Note[];
-}
+
 export interface Note {
     category: string;
     id: string;
@@ -19,57 +17,151 @@ export interface Note {
     className: string;
 }
 
-const useContentStore = create<ContentStore>(() => ({
-    categories: [
-        {
-            id: '1',
-            name: 'Random Thoughts',
-            className: 'thoughts',
-            count: 3
-        },
-        {
-            id: '2',
-            name: 'School',
-            className: 'school',
-            count: 2
-        },
-        {
-            id: '3',
-            name: 'Personal',
-            className: 'personal',
-            count: 1
+interface ContentStore {
+    categories: Category[];
+    notes: Note[];
+    isLoading: boolean;
+    error: string | null;
+    loadCategories: () => Promise<void>;
+    loadNotes: () => Promise<void>;
+    loadAll: () => Promise<void>;
+    createNote: (note: CreateNoteRequest) => Promise<Note>;
+    updateNote: (noteId: string, note: UpdateNoteRequest) => Promise<Note>;
+}
+
+const useContentStore = create<ContentStore>((set, get) => ({
+    categories: [],
+    notes: [],
+    isLoading: false,
+    error: null,
+
+    loadCategories: async () => {
+        try {
+            const data = await fetchCategories();
+            const categories: Category[] = data.map((cat) => ({
+                id: cat.id.toString(),
+                name: cat.name,
+                className: cat.className,
+                count: cat.count,
+            }));
+            set({ categories });
+        } catch (error) {
+            set({ 
+                error: error instanceof Error ? error.message : 'Failed to load categories',
+            });
+            throw error;
         }
-    ],
-    notes: [
-        {
-            category: 'Random Thoughts',
-            className: 'thoughts',
-            id: '1',
-            content: '<h2>This is a note</h2><p>This is a content of the note</p>',
-            created_at: '2025-12-10',
-            updated_at: '2025-12-10',
-        },
-        {
-            category: 'Random Thoughts',
-            className: 'thoughts',
-            id: '2',
-            content: `
-            <h2>A Deep and Contemplative Personal Reflection on the Multifaceted and Ever-Evolving Journey of Life</h2>
-            <p>
-            Life has been a whirlwind of events and emotions lately. I've been juggling work, personal projects, and relationships, often feeling like there aren't enough hours in the day. It's in these moments that I remind myself of the importance of self-care and mindfulness. Work has been particularly demanding with multiple projects running simultaneously. The satisfaction of completing tasks and achieving milestones is immense, but it also comes with its fair share of stress. I've learned to manage my time better, prioritize tasks, and delegate when necessary. It's a continuous learning process. On the personal front, I've been making a conscious effort to reconnect with friends and family. The pandemic taught me the value of relationships and how crucial it is to nurture them. Regular video calls, meetups, and heartfelt conversations have become a part of my routine. I've also taken up new hobbies to unwind and de-stress. Painting has been a therapeutic outlet, allowing me to express my creativity and emotions. Gardening, too, has brought me closer to nature and provided a sense of accomplishment. Looking ahead, I want to focus more on personal growth and development. Reading books, attending workshops, and learning new skills are on my agenda. It's about finding that balance between work and life, ensuring neither overshadows the other. In essence, this period of reflection has been eye-opening. It's about appreciating the present, learning from the past, and being hopeful for the future. Life is a journey, and I'm determined to make the most of it, one day at a time.
-            </p>`,
-            created_at: '2025-01-01',
-            updated_at: '2025-01-01',
-        },
-        {
-            category: 'School',
-            className: 'school',
-            id: '3',
-            content: '<h2>This is a note</h2><p>This is a content of the note</p>',
-            created_at: '2025-01-01',
-            updated_at: '2025-01-01',
+    },
+
+    loadNotes: async () => {
+        try {
+            const data = await fetchNotes();
+            const notes: Note[] = data.map((note) => ({
+                id: note.id.toString(),
+                category: note.category_name,
+                className: note.category_className,
+                content: note.content,
+                created_at: note.created_at,
+                updated_at: note.updated_at,
+            }));
+            set({ notes });
+        } catch (error) {
+            set({ 
+                error: error instanceof Error ? error.message : 'Failed to load notes',
+            });
+            throw error;
         }
-    ],
+    },
+
+    loadAll: async () => {
+        set({ isLoading: true, error: null });
+        try {
+            const [categoriesData, notesData] = await Promise.all([
+                fetchCategories(),
+                fetchNotes(),
+            ]);
+            
+            const categories: Category[] = categoriesData.map((cat) => ({
+                id: cat.id.toString(),
+                name: cat.name,
+                className: cat.className,
+                count: cat.count,
+            }));
+
+            const notes: Note[] = notesData.map((note) => ({
+                id: note.id.toString(),
+                category: note.category_name,
+                className: note.category_className,
+                content: note.content,
+                created_at: note.created_at,
+                updated_at: note.updated_at,
+            }));
+
+            set({ categories, notes, isLoading: false });
+        } catch (error) {
+            set({ 
+                error: error instanceof Error ? error.message : 'Failed to load data',
+                isLoading: false 
+            });
+        }
+    },
+
+    createNote: async (noteData: CreateNoteRequest) => {
+        try {
+            const response = await createNote(noteData);
+            const newNote: Note = {
+                id: response.id.toString(),
+                category: response.category_name,
+                className: response.category_className,
+                content: response.content,
+                created_at: response.created_at,
+                updated_at: response.updated_at,
+            };
+            
+            set((state) => ({
+                notes: [newNote, ...state.notes],
+            }));
+
+            await get().loadCategories();
+            
+            return newNote;
+        } catch (error) {
+            set({ 
+                error: error instanceof Error ? error.message : 'Failed to create note',
+            });
+            throw error;
+        }
+    },
+
+    updateNote: async (noteId: string, noteData: UpdateNoteRequest) => {
+        try {
+            const id = parseInt(noteId);
+            const response = await updateNote(id, noteData);
+            const updatedNote: Note = {
+                id: response.id.toString(),
+                category: response.category_name,
+                className: response.category_className,
+                content: response.content,
+                created_at: response.created_at,
+                updated_at: response.updated_at,
+            };
+            
+            set((state) => ({
+                notes: state.notes.map((note) => 
+                    note.id === noteId ? updatedNote : note
+                ),
+            }));
+
+            await get().loadCategories();
+            
+            return updatedNote;
+        } catch (error) {
+            set({ 
+                error: error instanceof Error ? error.message : 'Failed to update note',
+            });
+            throw error;
+        }
+    },
 }));
 
 export default useContentStore;
