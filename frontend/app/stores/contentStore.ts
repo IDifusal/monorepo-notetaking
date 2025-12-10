@@ -52,7 +52,7 @@ const useContentStore = create<ContentStore>(() => ({
         {
             category: 'Random Thoughts',
             className: 'thoughts',
-            id: '1',
+            id: '2',
             content: `
             <h2>A Deep and Contemplative Personal Reflection on the Multifaceted and Ever-Evolving Journey of Life</h2>
             <p>
@@ -64,8 +64,7 @@ const useContentStore = create<ContentStore>(() => ({
         {
             category: 'School',
             className: 'school',
-            id: '2',
-            title: 'Note 2',
+            id: '3',
             content: '<h2>This is a note</h2><p>This is a content of the note</p>',
             created_at: '2025-01-01',
             updated_at: '2025-01-01',

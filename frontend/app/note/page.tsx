@@ -1,8 +1,8 @@
+'use client'
+import NoteEditorPage from '@/app/components/note/NoteEditorPage'
 
 function NotePage() {
-  return (
-    <div>NotePage</div>
-  )
+  return <NoteEditorPage />
 }
 
 export default NotePage

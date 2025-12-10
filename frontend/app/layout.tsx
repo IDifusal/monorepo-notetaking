@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inria_Serif } from "next/font/google";
 import "./globals.css";
 import "./google-button.css";
+import { CategoryProvider } from "./contexts/CategoryContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -34,7 +35,9 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} ${inriaSerif.variable} antialiased h-screen`}
       >
-        {children}
+        <CategoryProvider>
+          {children}
+        </CategoryProvider>
       </body>
     </html>
   );

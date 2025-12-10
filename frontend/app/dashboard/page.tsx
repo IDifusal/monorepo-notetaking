@@ -5,39 +5,58 @@ import CardNote from '@/app/components/dashboard/CardNote'
 import useContentStore from '@/app/stores/contentStore'
 import Button from '../components/common/Button'
 import Image from 'next/image'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useMemo } from 'react'
 
 export default function DashboardPage() {
+  const { notes, categories } = useContentStore()
+  const searchParams = useSearchParams()
+  const categoryId = searchParams.get('category')
+  const router = useRouter()
+  const filteredNotes = useMemo(() => {
+    if (!categoryId) {
+      return notes
+    }
 
-  const { notes } = useContentStore()
+    const selectedCategory = categories.find(cat => cat.id === categoryId)
+    if (!selectedCategory) {
+      return notes
+    }
+
+    return notes.filter(note => note.category === selectedCategory.name)
+  }, [notes, categories, categoryId])
 
   return (
-
-    <div className="flex flex-col md:flex-row w-full h-full text-accent p-4 md:p-10 gap-5">
-      <div className="w-full md:w-3/12">
-        <Sidebar />
-      </div>
-      <div className="w-full md:w-9/12 flex flex-col">
-        <Button type='secondary' onClick={() => { console.log('add note') }}>
-          <div className='flex items-center gap-1 px-2 py-1'>
+    <>
+      <div className="flex justify-end pt-6 p-4 ">
+        <Button type='secondary' onClick={() => router.push('/note')}>
+          <div className='flex items-center gap-1 px-2 py-1 cursor-pointer'>
             <Image src='/plus-icon.svg' alt='add-icon' width={20} height={20} />
             <span>Add Note</span>
           </div>
         </Button>
-        {
-          notes.length > 0 ? (
-            <>
-              <div className='grid md:grid-cols-2 xl:grid-cols-3 gap-4 mt-6'>
-                {notes.map((note) => (
-                  <CardNote key={note.id} note={note} />
-                ))}
-              </div>
-            </>
-          ) : (
-            <EmptyContent />
-          )
-        }
       </div>
-    </div>
+      <div className="flex flex-col md:flex-row w-full h-full text-accent p-4 md:p-10 gap-5">
+        <div className="w-full md:w-3/12">
+          <Sidebar />
+        </div>
+        <div className="w-full md:w-9/12 flex flex-col">
+          {
+            filteredNotes.length > 0 ? (
+              <>
+                <div className='grid md:grid-cols-2 xl:grid-cols-3 gap-4 mt-6'>
+                  {filteredNotes.map((note) => (
+                    <CardNote key={note.id} note={note} />
+                  ))}
+                </div>
+              </>
+            ) : (
+              <EmptyContent />
+            )
+          }
+        </div>
+      </div>
+    </>
   )
 }
 
